@@ -1,0 +1,38 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# SQLite Database
+*.sqlite3
+db.sqlite3
+
+# Local environment variables
+.env
+
+# Media uploads (user avatars, book covers)
+media/*
+!media/.gitkeep
+
+
+# Collected static files for production
+staticfiles/
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# IDE and OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Test / coverage reports
+.coverage
+htmlcov/
