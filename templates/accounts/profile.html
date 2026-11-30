@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}{{ profile_user.username }}'s Profile{% endblock %}
+
+{% block content %}
+<div class="profile-page-container">
+  <div class="profile-sidebar card">
+    <div class="profile-header-meta">
+      <img src="{{ profile.avatar_url }}" alt="{{ profile_user.username }}" class="profile-large-avatar">
+      <h2 class="profile-name">{{ profile_user.get_full_name|default:profile_user.username }}</h2>
+      <p class="profile-handle">@{{ profile_user.username }}</p>
+      {% if profile.room_number %}
+        <p class="profile-room">📍 <strong>Residence:</strong> {{ profile.room_number }}</p>
+      {% endif %}
+      <p class="profile-joined">Member since {{ profile_user.date_joined|date:"M Y" }}</p>
+    </div>
+
+    {% if profile.bio %}
+      <div class="profile-bio-section">
+        <h3>About &amp; Research</h3>
+        <p>{{ profile.bio|linebreaks }}</p>
+      </div>
+    {% endif %}
+
+    {% if is_self %}
+      <div class="profile-actions">
+        <a href="{% url 'accounts:profile_edit' %}" class="btn btn-outline btn-block">Edit Profile &amp; Avatar</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="profile-main-content">
+    <div class="section-header-row">
+      <h2>Books Listed by {{ profile_user.username }} ({{ user_books.count }})</h2>
+      {% if is_self %}
+        <a href="{% url 'books:book_create' %}" class="btn btn-primary btn-sm">+ List New Book</a>
+      {% endif %}
+    </div>
+
+    {% if user_books %}
+      <div class="book-grid">
+        {% for book in user_books %}
+          {% include "partials/_book_card.html" with book=book %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state card">
+        <p>No books currently listed by this resident.</p>
+        {% if is_self %}
+          <a href="{% url 'books:book_create' %}" class="btn btn-primary mt-2">List your first textbook</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

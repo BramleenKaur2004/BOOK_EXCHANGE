@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account{% endblock %}
+
+{% block content %}
+<div class="auth-card-container">
+  <div class="card auth-card">
+    <div class="card-header">
+      <h2>Join the Academic Exchange</h2>
+      <p class="subtitle">Connect with postgraduate peers to borrow and swap course textbooks</p>
+    </div>
+
+    {% include "partials/_form_errors.html" with form=form %}
+
+    <form method="post" enctype="multipart/form-data" novalidate class="needs-validation">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label for="{{ form.username.id_for_label }}">Username <span class="required-indicator">*</span></label>
+        {{ form.username }}
+        {% if form.username.errors %}
+          <div class="field-error">{{ form.username.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.email.id_for_label }}">University / Residential Email <span class="required-indicator">*</span></label>
+        {{ form.email }}
+        {% if form.email.errors %}
+          <div class="field-error">{{ form.email.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-half">
+          <label for="{{ form.password.id_for_label }}">Password <span class="required-indicator">*</span></label>
+          {{ form.password }}
+          {% if form.password.errors %}
+            <div class="field-error">{{ form.password.errors.0 }}</div>
+          {% endif %}
+        </div>
+        <div class="form-group col-half">
+          <label for="{{ form.password_confirm.id_for_label }}">Confirm Password <span class="required-indicator">*</span></label>
+          {{ form.password_confirm }}
+          {% if form.password_confirm.errors %}
+            <div class="field-error">{{ form.password_confirm.errors.0 }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.room_number.id_for_label }}">Housing Block &amp; Room</label>
+        {{ form.room_number }}
+        <small class="form-hint">Helps residents coordinate book handovers (e.g., North Block - Room 312)</small>
+        {% if form.room_number.errors %}
+          <div class="field-error">{{ form.room_number.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.bio.id_for_label }}">Academic Bio / Discipline</label>
+        {{ form.bio }}
+        {% if form.bio.errors %}
+          <div class="field-error">{{ form.bio.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.avatar.id_for_label }}">Profile Avatar (Optional)</label>
+        {{ form.avatar }}
+        <small class="form-hint">Accepted formats: JPG, PNG, WEBP (Max: 2 MB)</small>
+        {% if form.avatar.errors %}
+          <div class="field-error">{{ form.avatar.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+      </div>
+    </form>
+
+    <div class="card-footer-auth">
+      Already registered? <a href="{% url 'accounts:login' %}">Sign in here</a>.
+    </div>
+  </div>
+</div>
+{% endblock %}

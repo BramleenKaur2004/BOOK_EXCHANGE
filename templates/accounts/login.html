@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In{% endblock %}
+
+{% block content %}
+<div class="auth-card-container">
+  <div class="card auth-card">
+    <div class="card-header">
+      <h2>Welcome Back</h2>
+      <p class="subtitle">Sign in to your postgraduate exchange account</p>
+    </div>
+
+    {% include "partials/_form_errors.html" with form=form %}
+
+    <form method="post" novalidate class="needs-validation">
+      {% csrf_token %}
+      {% if request.GET.next %}
+        <input type="hidden" name="next" value="{{ request.GET.next }}">
+      {% endif %}
+
+      <div class="form-group">
+        <label for="{{ form.username.id_for_label }}">Username <span class="required-indicator">*</span></label>
+        {{ form.username }}
+        {% if form.username.errors %}
+          <div class="field-error">{{ form.username.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.password.id_for_label }}">Password <span class="required-indicator">*</span></label>
+        {{ form.password }}
+        {% if form.password.errors %}
+          <div class="field-error">{{ form.password.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+      </div>
+    </form>
+
+    <div class="card-footer-auth">
+      Don't have an account yet? <a href="{% url 'accounts:signup' %}">Create an account</a>.
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Academic Book & Study Resource Exchange Hub for Postgraduate Students">
+  <title>{% block title %}Academic Book & Resource Exchange{% endblock %} | PG Commons</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <!-- Skip Navigation for Accessibility -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Global Navigation Header -->
+  <header class="site-header">
+    <div class="nav-container">
+      <div class="brand">
+        <a href="{% url 'books:home' %}" class="brand-link" aria-label="Book Exchange Home">
+          <span class="brand-icon" aria-hidden="true">📚</span>
+          <span class="brand-text"><strong>PG Scholar</strong> Exchange</span>
+        </a>
+      </div>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="{% url 'books:catalog' %}" class="nav-link">Book Catalog</a></li>
+          {% if user.is_authenticated %}
+            <li><a href="{% url 'books:book_create' %}" class="nav-link btn-link-highlight">+ List a Book</a></li>
+            <li><a href="{% url 'books:my_listings' %}" class="nav-link">My Listings</a></li>
+            <li><a href="{% url 'books:my_requests' %}" class="nav-link">My Requests</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+
+      <div class="user-auth-menu">
+        {% if user.is_authenticated %}
+          <div class="user-profile-badge">
+            <a href="{% url 'accounts:profile' user.username %}" class="user-profile-link" title="View your profile">
+              <img src="{{ user.profile.avatar_url }}" alt="{{ user.username }}'s Avatar" class="nav-avatar">
+              <span class="nav-username">{{ user.username }}</span>
+            </a>
+            <form action="{% url 'accounts:logout' %}" method="post" class="inline-form logout-form">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline btn-sm">Log Out</button>
+            </form>
+          </div>
+        {% else %}
+          <div class="auth-buttons">
+            <a href="{% url 'accounts:login' %}" class="btn btn-outline btn-sm">Log In</a>
+            <a href="{% url 'accounts:signup' %}" class="btn btn-primary btn-sm">Sign Up</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <!-- Messages Banner -->
+  {% if messages %}
+    <aside class="messages-container" aria-label="Notifications">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}" role="alert">
+          <span class="alert-text">{{ message }}</span>
+          <button type="button" class="alert-close" onclick="this.parentElement.remove()" aria-label="Dismiss alert">&times;</button>
+        </div>
+      {% endfor %}
+    </aside>
+  {% endif %}
+
+  <!-- Main Content -->
+  <main id="main-content" class="main-container">
+    {% block content %}
+    {% endblock %}
+  </main>
+
+  <!-- Global Footer -->
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-col">
+        <h3>Academic Book & Resource Exchange</h3>
+        <p>A collaborative peer-to-peer exchange for postgraduate residents to lend, borrow, and swap textbooks, manuals, and exam guides.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="{% url 'books:home' %}">Home</a></li>
+          <li><a href="{% url 'books:catalog' %}">All Books</a></li>
+          {% if user.is_authenticated %}
+            <li><a href="{% url 'accounts:profile' user.username %}">My Profile</a></li>
+            <li><a href="{% url 'books:my_listings' %}">Dashboard</a></li>
+          {% else %}
+            <li><a href="{% url 'accounts:signup' %}">Create Account</a></li>
+            <li><a href="{% url 'accounts:login' %}">Sign In</a></li>
+          {% endif %}
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Complex Guidelines</h4>
+        <p>Respect book loan durations, return materials in matching condition, and reach out via housing community channels if disputes arise.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Postgraduate Housing Community. Built with Django 5 &amp; Vanilla CSS.</p>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/validation.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
