@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}My Borrow &amp; Swap Requests{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+  <div class="dashboard-header">
+    <div>
+      <h1>My Resource Requests</h1>
+      <p class="subtitle">Track textbooks and guides you have requested from peers</p>
+    </div>
+    <a href="{% url 'books:catalog' %}" class="btn btn-outline">&larr; Browse Catalog</a>
+  </div>
+
+  {% if my_requests %}
+    <div class="table-responsive card">
+      <table class="data-table" aria-label="My Requests">
+        <thead>
+          <tr>
+            <th>Requested Book</th>
+            <th>Owner</th>
+            <th>Owner's Room</th>
+            <th>Date Requested</th>
+            <th>Target Return</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for req in my_requests %}
+            <tr>
+              <td>
+                <strong><a href="{% url 'books:book_detail' req.book.pk %}">{{ req.book.title }}</a></strong>
+                <span class="text-muted d-block">by {{ req.book.author }}</span>
+              </td>
+              <td>
+                <div class="requester-chip">
+                  <img src="{{ req.book.owner.profile.avatar_url }}" alt="{{ req.book.owner.username }}" class="nav-avatar avatar-mini">
+                  <a href="{% url 'accounts:profile' req.book.owner.username %}">{{ req.book.owner.username }}</a>
+                </div>
+              </td>
+              <td>{{ req.book.owner.profile.room_number|default:"-" }}</td>
+              <td>{{ req.created_at|date:"M d, Y" }}</td>
+              <td>{{ req.return_date|date:"M d, Y" }}</td>
+              <td>
+                <span class="badge badge-status-{{ req.status }}">{{ req.get_status_display }}</span>
+              </td>
+              <td>
+                {% if req.status == 'pending' %}
+                  <form action="{% url 'books:request_action' req.pk 'cancel' %}" method="post" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline btn-xs" onclick="return confirm('Cancel this request?')">Cancel</button>
+                  </form>
+                {% else %}
+                  <span class="text-muted small">None</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state card">
+      <p>You haven't requested any books yet.</p>
+      <a href="{% url 'books:catalog' %}" class="btn btn-primary mt-2">Explore the Book Catalog</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

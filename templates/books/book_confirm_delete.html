@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Listing: {{ book.title }}{% endblock %}
+
+{% block content %}
+<div class="auth-card-container">
+  <div class="card form-card danger-card">
+    <div class="card-header">
+      <h2>Confirm Deletion</h2>
+      <p class="subtitle">Are you sure you want to permanently remove this resource listing?</p>
+    </div>
+
+    <div class="book-confirm-summary">
+      <div class="confirm-book-meta">
+        <h3>{{ book.title }}</h3>
+        <p>by {{ book.author }} &bull; {{ book.get_category_display }}</p>
+        <p>Current Status: {% include "partials/_status_badge.html" with status=book.availability_status %}</p>
+      </div>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="alert alert-warning">
+        <p><strong>Warning:</strong> Deleting this book will also remove any associated borrow requests and history. This action cannot be undone.</p>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-danger">Yes, Delete This Listing</button>
+        <a href="{% url 'books:book_detail' book.pk %}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

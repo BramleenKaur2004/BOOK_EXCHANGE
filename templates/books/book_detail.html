@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}{{ book.title }} by {{ book.author }}{% endblock %}
+
+{% block content %}
+<div class="breadcrumb-nav">
+  <a href="{% url 'books:catalog' %}">&larr; Back to Catalog</a>
+</div>
+
+<div class="book-detail-container">
+  <div class="book-detail-main card">
+    <div class="book-detail-layout">
+      <div class="book-detail-media">
+        {% if book.cover_image %}
+          <img src="{{ book.cover_image.url }}" alt="Cover of {{ book.title }}" class="book-detail-cover">
+        {% else %}
+          <div class="book-cover-placeholder detail-placeholder">
+            <span class="placeholder-icon">📖</span>
+            <span class="placeholder-category">{{ book.get_category_display }}</span>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="book-detail-info">
+        <div class="book-badges-row">
+          {% include "partials/_status_badge.html" with status=book.availability_status %}
+          <span class="badge badge-type badge-{{ book.listing_type }}">{{ book.get_listing_type_display }}</span>
+          <span class="badge badge-outline">{{ book.get_condition_display }}</span>
+        </div>
+
+        <h1 class="book-detail-title">{{ book.title }}</h1>
+        <p class="book-detail-author">by <strong>{{ book.author }}</strong></p>
+
+        <div class="book-specs-grid">
+          <div class="spec-item">
+            <span class="spec-label">Category:</span>
+            <span class="spec-value">{{ book.get_category_display }}</span>
+          </div>
+          {% if book.subject %}
+            <div class="spec-item">
+              <span class="spec-label">Course / Subject:</span>
+              <span class="spec-value">{{ book.subject }}</span>
+            </div>
+          {% endif %}
+          <div class="spec-item">
+            <span class="spec-label">Edition:</span>
+            <span class="spec-value">Edition {{ book.edition }}</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-label">Copies Available:</span>
+            <span class="spec-value">{{ book.copies }}</span>
+          </div>
+          {% if book.isbn %}
+            <div class="spec-item">
+              <span class="spec-label">ISBN:</span>
+              <span class="spec-value"><code>{{ book.isbn }}</code></span>
+            </div>
+          {% endif %}
+          <div class="spec-item">
+            <span class="spec-label">Condition:</span>
+            <span class="spec-value">{{ book.get_condition_display }}</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-label">Listed on:</span>
+            <span class="spec-value">{{ book.created_at|date:"M d, Y" }}</span>
+          </div>
+        </div>
+
+        {% if book.description %}
+          <div class="book-description-section">
+            <h3>Description &amp; Handover Notes</h3>
+            <p>{{ book.description|linebreaks }}</p>
+          </div>
+        {% endif %}
+
+        <!-- Owner controls if logged-in user owns the book -->
+        {% if is_owner %}
+          <div class="owner-action-panel alert alert-info">
+            <h4>★ You own this listing</h4>
+            <div class="owner-btn-group">
+              <a href="{% url 'books:book_update' book.pk %}" class="btn btn-outline btn-sm">Edit Listing</a>
+              <a href="{% url 'books:book_delete' book.pk %}" class="btn btn-danger btn-sm">Delete Listing</a>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="book-detail-sidebar">
+    <!-- Owner Profile Card -->
+    <div class="card owner-sidebar-card">
+      <h3>Listed By</h3>
+      <div class="owner-profile-summary">
+        <img src="{{ book.owner.profile.avatar_url }}" alt="{{ book.owner.username }}" class="nav-avatar avatar-large">
+        <div class="owner-details">
+          <h4><a href="{% url 'accounts:profile' book.owner.username %}">{{ book.owner.username }}</a></h4>
+          {% if book.owner.profile.room_number %}
+            <p class="text-muted">📍 {{ book.owner.profile.room_number }}</p>
+          {% endif %}
+          <p class="text-muted">Member since {{ book.owner.date_joined|date:"M Y" }}</p>
+        </div>
+      </div>
+      {% if book.owner.profile.bio %}
+        <p class="owner-bio-snip">{{ book.owner.profile.bio|truncatewords:25 }}</p>
+      {% endif %}
+    </div>
+
+    <!-- Request Interaction Card -->
+    {% if not is_owner %}
+      <div class="card request-sidebar-card">
+        <h3>Request this Resource</h3>
+
+        {% if not user.is_authenticated %}
+          <div class="auth-prompt">
+            <p>You must be signed in to submit a borrow or exchange request.</p>
+            <div class="auth-prompt-btns">
+              <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-primary btn-block">Log In to Request</a>
+              <a href="{% url 'accounts:signup' %}" class="btn btn-outline btn-block">Create an Account</a>
+            </div>
+          </div>
+
+        {% elif existing_request %}
+          <div class="alert alert-info">
+            <p><strong>Request Status:</strong> <span class="badge badge-info">{{ existing_request.get_status_display }}</span></p>
+            <p>You submitted an active request on {{ existing_request.created_at|date:"M d, Y" }}.</p>
+            <a href="{% url 'books:my_requests' %}" class="btn btn-outline btn-sm mt-2">View My Requests</a>
+          </div>
+
+        {% elif book.availability_status != 'available' %}
+          <div class="alert alert-warning">
+            <p>This book is currently <strong>{{ book.get_availability_status_display }}</strong> and not taking new requests right now.</p>
+          </div>
+
+        {% else %}
+          {% include "partials/_form_errors.html" with form=request_form %}
+
+          <form method="post" novalidate class="needs-validation">
+            {% csrf_token %}
+
+            <div class="form-group">
+              <label for="{{ request_form.requester_email.id_for_label }}">Your Contact Email <span class="required-indicator">*</span></label>
+              {{ request_form.requester_email }}
+            </div>
+
+            <div class="form-group">
+              <label for="{{ request_form.return_date.id_for_label }}">Target Return Date <span class="required-indicator">*</span></label>
+              {{ request_form.return_date }}
+              <small class="form-hint">Must be in the future (up to 90 days).</small>
+              {% if request_form.return_date.errors %}
+                <div class="field-error">{{ request_form.return_date.errors.0 }}</div>
+              {% endif %}
+            </div>
+
+            <div class="form-group">
+              <label for="{{ request_form.message.id_for_label }}">Request Message <span class="required-indicator">*</span></label>
+              {{ request_form.message }}
+              <small class="form-hint">At least 10 characters.</small>
+              {% if request_form.message.errors %}
+                <div class="field-error">{{ request_form.message.errors.0 }}</div>
+              {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Submit Exchange Request</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

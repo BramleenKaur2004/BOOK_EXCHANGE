@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {% if is_create %}List a New Academic Resource{% else %}Edit Listing: {{ book.title }}{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="form-page-container">
+  <div class="card form-card">
+    <div class="card-header">
+      <h2>{% if is_create %}List a Book or Study Resource{% else %}Edit Book Listing{% endif %}</h2>
+      <p class="subtitle">Share academic materials with fellow residents in the complex</p>
+    </div>
+
+    {% include "partials/_form_errors.html" with form=form %}
+
+    <form method="post" enctype="multipart/form-data" novalidate class="needs-validation">
+      {% csrf_token %}
+
+      <div class="form-row">
+        <div class="form-group col-half">
+          <label for="{{ form.title.id_for_label }}">Book / Resource Title <span class="required-indicator">*</span></label>
+          {{ form.title }}
+          {% if form.title.errors %}
+            <div class="field-error">{{ form.title.errors.0 }}</div>
+          {% endif %}
+        </div>
+        <div class="form-group col-half">
+          <label for="{{ form.author.id_for_label }}">Author(s) <span class="required-indicator">*</span></label>
+          {{ form.author }}
+          {% if form.author.errors %}
+            <div class="field-error">{{ form.author.errors.0 }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-third">
+          <label for="{{ form.isbn.id_for_label }}">ISBN (10 or 13 digits)</label>
+          {{ form.isbn }}
+          <small class="form-hint">Optional; hyphens stripped automatically.</small>
+          {% if form.isbn.errors %}
+            <div class="field-error">{{ form.isbn.errors.0 }}</div>
+          {% endif %}
+        </div>
+        <div class="form-group col-third">
+          <label for="{{ form.edition.id_for_label }}">Edition (1-50) <span class="required-indicator">*</span></label>
+          {{ form.edition }}
+          {% if form.edition.errors %}
+            <div class="field-error">{{ form.edition.errors.0 }}</div>
+          {% endif %}
+        </div>
+        <div class="form-group col-third">
+          <label for="{{ form.copies.id_for_label }}">Available Copies (1-20) <span class="required-indicator">*</span></label>
+          {{ form.copies }}
+          {% if form.copies.errors %}
+            <div class="field-error">{{ form.copies.errors.0 }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-half">
+          <label for="{{ form.category.id_for_label }}">Category <span class="required-indicator">*</span></label>
+          {{ form.category }}
+        </div>
+        <div class="form-group col-half">
+          <label for="{{ form.subject.id_for_label }}">Course / Subject / Module</label>
+          {{ form.subject }}
+          <small class="form-hint">e.g., Computer Science, CS-301, Machine Learning</small>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-third">
+          <label for="{{ form.condition.id_for_label }}">Condition <span class="required-indicator">*</span></label>
+          {{ form.condition }}
+        </div>
+        <div class="form-group col-third">
+          <label for="{{ form.listing_type.id_for_label }}">Listing Type <span class="required-indicator">*</span></label>
+          {{ form.listing_type }}
+        </div>
+        <div class="form-group col-third">
+          <label for="{{ form.availability_status.id_for_label }}">Availability Status <span class="required-indicator">*</span></label>
+          {{ form.availability_status }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.description.id_for_label }}">Description &amp; Exchange Notes</label>
+        {{ form.description }}
+        <small class="form-hint">Mention included study aids, markings, or preferred handover locations.</small>
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.cover_image.id_for_label }}">Cover Image / Photo (Optional)</label>
+        {{ form.cover_image }}
+        <small class="form-hint">Accepted formats: JPG, PNG, WEBP (Max 2 MB).</small>
+        {% if form.cover_image.errors %}
+          <div class="field-error">{{ form.cover_image.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+          {% if is_create %}Publish Book Listing{% else %}Save Updates{% endif %}
+        </button>
+        <a href="{% if is_create %}{% url 'books:catalog' %}{% else %}{% url 'books:book_detail' book.pk %}{% endif %}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
