@@ -1,5 +1,98 @@
 {% extends "base.html" %}
-{% block title %}Catalog{% endblock %}
+
+{% block title %}Book Catalog{% endblock %}
+
 {% block content %}
-<h1>Book Catalog</h1>
+<div class="catalog-page-container">
+  <div class="catalog-header">
+    <h1>Academic Book Catalog</h1>
+    <p class="subtitle">Explore textbooks, monographs, and revision manuals listed by residents</p>
+  </div>
+
+  <!-- Search and Multi-Facet Filter Bar -->
+  <section class="catalog-filter-card card" aria-label="Catalog Filters">
+    <form method="get" action="{% url 'books:catalog' %}" class="filter-form">
+      <!-- Search Input -->
+      <div class="search-input-group">
+        <label for="search-input" class="visually-hidden">Search books</label>
+        <input
+          type="search"
+          name="q"
+          id="search-input"
+          value="{{ search_query }}"
+          placeholder="Search by title, author, ISBN, or subject module..."
+          class="form-input search-box"
+        >
+        <button type="submit" class="btn btn-primary">Search</button>
+      </div>
+
+      <!-- Filters Row -->
+      <div class="filter-dropdowns-row">
+        <div class="filter-field">
+          <label for="filter-category" class="filter-label">Category</label>
+          <select name="category" id="filter-category" class="form-select filter-select" onchange="this.form.submit()">
+            <option value="">All Categories</option>
+            {% for code, label in category_choices %}
+              <option value="{{ code }}" {% if selected_category == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="filter-status" class="filter-label">Availability</label>
+          <select name="status" id="filter-status" class="form-select filter-select" onchange="this.form.submit()">
+            <option value="">All Statuses</option>
+            {% for code, label in status_choices %}
+              <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="filter-type" class="filter-label">Exchange Type</label>
+          <select name="listing_type" id="filter-type" class="form-select filter-select" onchange="this.form.submit()">
+            <option value="">All Types</option>
+            {% for code, label in type_choices %}
+              <option value="{{ code }}" {% if selected_listing_type == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="filter-actions-col">
+          <noscript><button type="submit" class="btn btn-outline btn-sm">Filter</button></noscript>
+          {% if search_query or selected_category or selected_status or selected_listing_type %}
+            <a href="{% url 'books:catalog' %}" class="btn btn-text btn-sm">Clear Filters</a>
+          {% endif %}
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <!-- Results Count & Active Filter summary -->
+  <div class="catalog-summary-bar">
+    <p class="results-count">
+      Showing <strong>{{ page_obj.paginator.count }}</strong> academic resource{{ page_obj.paginator.count|pluralize }}
+      {% if search_query %} matching "<em>{{ search_query }}</em>"{% endif %}
+    </p>
+  </div>
+
+  <!-- Book Grid -->
+  {% if page_obj.object_list %}
+    <div class="book-grid">
+      {% for book in page_obj.object_list %}
+        {% include "partials/_book_card.html" with book=book %}
+      {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% include "partials/_pagination.html" %}
+  {% else %}
+    <div class="empty-state card">
+      <div class="empty-state-icon">🔍</div>
+      <h3>No resources match your search or filter</h3>
+      <p>Try adjusting your search keywords, clearing status filters, or check back later.</p>
+      <a href="{% url 'books:catalog' %}" class="btn btn-outline mt-2">Reset All Filters</a>
+    </div>
+  {% endif %}
+</div>
 {% endblock %}
