@@ -1,0 +1,46 @@
+<article class="card book-card" data-book-id="{{ book.id }}">
+  <div class="book-card-image-wrapper">
+    {% if book.cover_image %}
+      <img src="{{ book.cover_image.url }}" alt="Cover for {{ book.title }}" class="book-cover-img" loading="lazy">
+    {% else %}
+      <div class="book-cover-placeholder">
+        <span class="placeholder-icon">📖</span>
+        <span class="placeholder-category">{{ book.get_category_display|default:book.category|default:'Book' }}</span>
+      </div>
+    {% endif %}
+    <div class="book-card-badges">
+      {% include "partials/_status_badge.html" with status=book.availability_status %}
+      <span class="badge badge-type badge-{{ book.listing_type }}">{{ book.get_listing_type_display|default:book.listing_type|title }}</span>
+      {% if user == book.owner %}
+        <span class="badge badge-owner" title="You own this listing">★ Your Listing</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="book-card-body">
+    <div class="book-card-meta">
+      <span class="book-category">{{ book.get_category_display|default:book.category }}</span>
+      {% if book.subject %}
+        <span class="book-subject">&bull; {{ book.subject }}</span>
+      {% endif %}
+    </div>
+
+    <h3 class="book-card-title">
+      <a href="{% url 'books:book_detail' book.pk %}">{{ book.title }}</a>
+    </h3>
+    <p class="book-card-author">by {{ book.author }}</p>
+
+    <div class="book-details-mini">
+      <span title="Condition">Condition: <strong>{{ book.get_condition_display|default:book.condition|title }}</strong></span>
+      <span title="Copies available">Copies: <strong>{{ book.copies }}</strong></span>
+    </div>
+
+    <div class="book-card-footer">
+      <div class="owner-chip">
+        <img src="{{ book.owner.profile.avatar_url }}" alt="{{ book.owner.username }}" class="nav-avatar avatar-mini">
+        <span class="owner-name">{{ book.owner.username }}</span>
+      </div>
+      <a href="{% url 'books:book_detail' book.pk %}" class="btn btn-outline btn-sm">Details &rarr;</a>
+    </div>
+  </div>
+</article>

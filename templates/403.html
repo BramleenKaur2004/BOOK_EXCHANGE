@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Access Denied (403){% endblock %}
+{% block content %}
+<div class="error-page-container card">
+  <div class="error-code">403</div>
+  <h2>Permission Denied</h2>
+  <p>You do not have permission to view or modify this resource.</p>
+  <a href="{% url 'books:catalog' %}" class="btn btn-primary mt-3">&larr; Return to Catalog</a>
+</div>
+{% endblock %}

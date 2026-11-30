@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found (404){% endblock %}
+{% block content %}
+<div class="error-page-container card">
+  <div class="error-code">404</div>
+  <h2>Resource Not Found</h2>
+  <p>The academic resource or page you requested could not be located in the exchange.</p>
+  <a href="{% url 'books:catalog' %}" class="btn btn-primary mt-3">&larr; Return to Catalog</a>
+</div>
+{% endblock %}

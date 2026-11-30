@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Server Error (500){% endblock %}
+{% block content %}
+<div class="error-page-container card">
+  <div class="error-code">500</div>
+  <h2>Internal Server Error</h2>
+  <p>An unexpected error occurred while processing your request. Please try again shortly.</p>
+  <a href="{% url 'books:home' %}" class="btn btn-primary mt-3">&larr; Back to Home</a>
+</div>
+{% endblock %}

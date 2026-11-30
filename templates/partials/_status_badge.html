@@ -1,0 +1,11 @@
+{% if status == 'available' %}
+  <span class="badge badge-success">Available</span>
+{% elif status == 'reserved' %}
+  <span class="badge badge-warning">Reserved</span>
+{% elif status == 'borrowed' %}
+  <span class="badge badge-danger">Borrowed</span>
+{% elif status == 'swapped' %}
+  <span class="badge badge-secondary">Swapped</span>
+{% else %}
+  <span class="badge badge-info">{{ status|title }}</span>
+{% endif %}

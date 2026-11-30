@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+<div class="auth-card-container">
+  <div class="card form-card">
+    <div class="card-header">
+      <h2>Edit Resident Profile</h2>
+      <p class="subtitle">Keep your room number and bio current for smooth exchanges</p>
+    </div>
+
+    {% include "partials/_form_errors.html" with form=user_form %}
+    {% include "partials/_form_errors.html" with form=profile_form %}
+
+    <form method="post" enctype="multipart/form-data" novalidate class="needs-validation">
+      {% csrf_token %}
+
+      <div class="form-row">
+        <div class="form-group col-half">
+          <label for="{{ user_form.first_name.id_for_label }}">First Name</label>
+          {{ user_form.first_name }}
+        </div>
+        <div class="form-group col-half">
+          <label for="{{ user_form.last_name.id_for_label }}">Last Name</label>
+          {{ user_form.last_name }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="{{ user_form.email.id_for_label }}">Contact Email <span class="required-indicator">*</span></label>
+        {{ user_form.email }}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ profile_form.room_number.id_for_label }}">Room / Block Number</label>
+        {{ profile_form.room_number }}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ profile_form.bio.id_for_label }}">Academic Bio / Course</label>
+        {{ profile_form.bio }}
+      </div>
+
+      <div class="form-group avatar-edit-section">
+        <label>Current Avatar</label>
+        <div class="avatar-preview-row">
+          <img src="{{ user.profile.avatar_url }}" alt="Current Avatar" class="nav-avatar avatar-medium">
+          <div class="avatar-input-wrapper">
+            <label for="{{ profile_form.avatar.id_for_label }}">Upload New Avatar (optional)</label>
+            {{ profile_form.avatar }}
+            <small class="form-hint">Accepted formats: JPG, PNG, WEBP (Max 2 MB). Uploading a new image deletes the old one.</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a href="{% url 'accounts:profile' user.username %}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
