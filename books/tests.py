@@ -282,3 +282,71 @@ class BookCRUDAndPermissionViewsTests(TestCase):
 
         self.book.refresh_from_db()
         self.assertEqual(self.book.availability_status, Book.STATUS_BORROWED)
+
+
+class CatalogPaginationAndSearchTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = User.objects.create_user(username="seed_user", email="seed@residence.edu", password="Password123!")
+        # Create 14 books to test 6 per page (pages: 6, 6, 2)
+        cls.books = []
+        for i in range(1, 15):
+            category = Book.CATEGORY_TEXTBOOK if i <= 10 else Book.CATEGORY_REFERENCE
+            b = Book.objects.create(
+                title=f"Advanced Mathematics Volume {i:02d}",
+                author=f"Author {i}",
+                isbn="9780262033848" if i % 2 == 0 else "",
+                edition=(i % 10) + 1,
+                copies=1,
+                category=category,
+                subject="Calculus & Analysis" if i % 2 == 0 else "Topology",
+                listing_type=Book.TYPE_LEND if i % 2 == 0 else Book.TYPE_SWAP,
+                availability_status=Book.STATUS_AVAILABLE,
+                owner=cls.user
+            )
+            cls.books.append(b)
+
+    def test_catalog_pagination_first_page(self):
+        res = self.client.get(reverse('books:catalog'))
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(len(res.context['page_obj']), 6)
+        self.assertEqual(res.context['page_obj'].number, 1)
+        self.assertTrue(res.context['page_obj'].has_next())
+        self.assertFalse(res.context['page_obj'].has_previous())
+        self.assertEqual(res.context['page_obj'].paginator.num_pages, 3)
+
+    def test_catalog_pagination_last_page(self):
+        res = self.client.get(reverse('books:catalog') + '?page=3')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(len(res.context['page_obj']), 2)  # Remaining 2 out of 14
+        self.assertEqual(res.context['page_obj'].number, 3)
+        self.assertFalse(res.context['page_obj'].has_next())
+        self.assertTrue(res.context['page_obj'].has_previous())
+
+    def test_catalog_out_of_range_page_safe(self):
+        # Out-of-range page returns last page safely without 500
+        res = self.client.get(reverse('books:catalog') + '?page=9999')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.context['page_obj'].number, 3)
+
+    def test_catalog_invalid_page_param_safe(self):
+        # Invalid non-integer page delivers page 1 safely without 500
+        res = self.client.get(reverse('books:catalog') + '?page=not_a_valid_page')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.context['page_obj'].number, 1)
+
+    def test_search_and_filter_preservation_in_pagination(self):
+        # Search for Topology
+        res = self.client.get(reverse('books:catalog') + '?q=Topology&category=textbook&page=1')
+        self.assertEqual(res.status_code, 200)
+        # Query string should preserve search and category
+        self.assertIn('q=Topology', res.context['query_string'])
+        self.assertIn('category=textbook', res.context['query_string'])
+        self.assertNotIn('page=', res.context['query_string'])
+
+    def test_q_based_search_filters_correctly(self):
+        res = self.client.get(reverse('books:catalog') + '?q=Volume+05')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.context['page_obj'].paginator.count, 1)
+        self.assertEqual(res.context['page_obj'][0].title, "Advanced Mathematics Volume 05")
+
