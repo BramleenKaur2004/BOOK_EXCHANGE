@@ -11,4 +11,7 @@ python manage.py collectstatic --no-input
 echo "==> Running database migrations..."
 python manage.py migrate
 
+echo "==> Seeding initial catalog data..."
+python manage.py seed_books
+
 echo "==> Build completed successfully!"
